@@ -8,7 +8,7 @@ import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 interface PromptBuilderProps {
-  onGenerate: (data: any) => void;
+  onGenerate: (data: WorkflowRequest) => void;
   isLoading: boolean;
 }
 

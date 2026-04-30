@@ -6,14 +6,14 @@ import { BrandSection } from "@/components/BrandSection";
 import { PromptBuilder } from "@/components/PromptBuilder";
 import { ResultDisplay } from "@/components/ResultDisplay";
 import { Footer } from "@/components/Footer";
-import { WorkflowResponse } from "@/lib/types";
+import { WorkflowResponse, WorkflowRequest } from "@/lib/types";
 
 export default function Home() {
   const [result, setResult] = useState<WorkflowResponse | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const handleGenerate = async (formData: any) => {
+  const handleGenerate = async (formData: WorkflowRequest) => {
     setIsLoading(true);
     setError(null);
     setResult(null);
