@@ -11,7 +11,7 @@ PromptSmith AI is a guided prompt workflow generator built as a Stage 2 recruitm
 - **Copy-to-Clipboard**: Easily copy generated prompts and verification steps for immediate use.
 
 ## Tech Stack
-- Next.js 15 (App Router)
+- Next.js 16 (App Router)
 - React 19
 - TypeScript
 - Tailwind CSS v4
