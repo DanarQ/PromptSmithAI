@@ -1,0 +1,1 @@
+export const SAMPLE_IDEA = "Build a POS dashboard for a small grocery store using Next.js, Express, Prisma, and PostgreSQL. The app should include product management, cashier transaction flow, stock reduction, and sales summary.";
