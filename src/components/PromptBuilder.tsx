@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { WorkflowRequest } from "@/lib/types";
 import { SAMPLE_IDEA } from "@/lib/sample-data";
-import { Loader2, Wand2, Sparkles } from "lucide-react";
-import { motion } from "framer-motion";
+import { Loader2, Wand2, Sparkles, Settings2 } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 interface PromptBuilderProps {
@@ -20,21 +20,28 @@ export function PromptBuilder({ onGenerate, isLoading }: PromptBuilderProps) {
     techStack: "",
     skillLevel: "Intermediate",
     timeline: "",
-    constraints: ""
+    constraints: "",
   });
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
+  const [showAdvanced, setShowAdvanced] = useState(false);
+
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+  ) => {
+    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
   const handleSample = () => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
       projectIdea: SAMPLE_IDEA,
+      targetTool: "ChatGPT",
+      workflowType: "Full Project Build",
       techStack: "Next.js, Express, Prisma, PostgreSQL",
       timeline: "2 weeks",
-      constraints: "Deployable to Vercel, simple UI"
+      constraints: "Deployable to Vercel, simple UI",
     }));
+    setShowAdvanced(true);
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -47,150 +54,190 @@ export function PromptBuilder({ onGenerate, isLoading }: PromptBuilderProps) {
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay: 0.3 }}
-      className="w-full max-w-3xl mx-auto bg-card border border-border rounded-2xl shadow-xl overflow-hidden relative"
+      transition={{ duration: 0.5, delay: 0.2 }}
+      className="w-full max-w-4xl mx-auto bg-card/80 backdrop-blur-xl border border-border/50 rounded-3xl shadow-2xl overflow-hidden relative"
     >
-      <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-orange-400 to-primary" />
-      
-      <div className="p-6 sm:p-8">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+      {/* Top subtle gradient line */}
+      <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-primary/80 to-transparent opacity-70" />
+
+      <div className="p-6 md:p-10">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 mb-8">
           <div>
-            <h2 className="text-2xl font-bold text-foreground">Build Workflow</h2>
-            <p className="text-sm text-muted mt-1">Configure your AI prompt sequence</p>
+            <h2 className="text-3xl font-extrabold tracking-tight text-foreground flex items-center gap-2">
+              Build Workflow
+            </h2>
+            <p className="text-sm text-muted mt-1.5">
+              Describe your idea and configure the AI parameters
+            </p>
           </div>
           <button
             type="button"
             onClick={handleSample}
-            className="text-sm flex items-center gap-2 px-4 py-2 rounded-xl bg-secondary hover:bg-secondary/80 border border-border text-foreground transition-colors w-fit"
+            disabled={isLoading}
+            className="text-sm font-medium flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-primary/10 hover:bg-primary/20 border border-primary/20 text-primary transition-all disabled:opacity-50"
           >
-            <Sparkles className="w-4 h-4 text-yellow-500" />
-            Use Sample Idea
+            <Sparkles className="w-4 h-4" />
+            Try Sample
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-6">
-          {/* Project Idea */}
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-foreground">Rough Project Idea *</label>
+        <form onSubmit={handleSubmit} className="space-y-8">
+          {/* Main Idea Input */}
+          <div className="space-y-3">
+            <label className="text-sm font-semibold text-foreground flex items-center gap-2">
+              Rough Project Idea
+              <span className="text-red-400">*</span>
+            </label>
             <textarea
               name="projectIdea"
               required
+              disabled={isLoading}
               value={formData.projectIdea}
               onChange={handleChange}
-              placeholder="Describe what you want to build..."
-              className="w-full min-h-[120px] bg-background border border-border rounded-xl p-4 text-foreground placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all resize-y"
+              placeholder="e.g. I want to build a SaaS dashboard for tracking gym memberships..."
+              className="w-full min-h-[140px] bg-background/50 border border-border rounded-2xl p-5 text-foreground placeholder:text-muted/60 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary/50 transition-all resize-y disabled:opacity-50 text-base leading-relaxed"
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-            {/* Target Tool */}
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-foreground">Target AI Tool</label>
-              <select
-                name="targetTool"
-                value={formData.targetTool}
-                onChange={handleChange}
-                className="w-full bg-background border border-border rounded-xl p-3 text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
-              >
-                <option>ChatGPT</option>
-                <option>Claude</option>
-                <option>Gemini</option>
-                <option>Codex</option>
-                <option>Image AI</option>
-                <option>Business AI</option>
-              </select>
-            </div>
-
-            {/* Workflow Type */}
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-foreground">Workflow Type</label>
-              <select
-                name="workflowType"
-                value={formData.workflowType}
-                onChange={handleChange}
-                className="w-full bg-background border border-border rounded-xl p-3 text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
-              >
-                <option>Full Project Build</option>
-                <option>Coding Task</option>
-                <option>Debugging Workflow</option>
-                <option>Image Prompt Workflow</option>
-                <option>Business Analysis Workflow</option>
-              </select>
-            </div>
-
-            {/* Tech Stack */}
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-foreground">Tech Stack (Optional)</label>
-              <input
-                type="text"
-                name="techStack"
-                value={formData.techStack}
-                onChange={handleChange}
-                placeholder="e.g. Next.js, Tailwind..."
-                className="w-full bg-background border border-border rounded-xl p-3 text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
-              />
-            </div>
-
-            {/* Skill Level */}
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-foreground">Your Skill Level</label>
-              <select
-                name="skillLevel"
-                value={formData.skillLevel}
-                onChange={handleChange}
-                className="w-full bg-background border border-border rounded-xl p-3 text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
-              >
-                <option>Beginner</option>
-                <option>Junior Developer</option>
-                <option>Intermediate</option>
-                <option>Advanced</option>
-              </select>
-            </div>
-
-            {/* Timeline */}
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-foreground">Timeline (Optional)</label>
-              <input
-                type="text"
-                name="timeline"
-                value={formData.timeline}
-                onChange={handleChange}
-                placeholder="e.g. 1 weekend, 2 weeks..."
-                className="w-full bg-background border border-border rounded-xl p-3 text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all"
-              />
-            </div>
+          {/* Advanced Settings Toggle */}
+          <div>
+            <button
+              type="button"
+              onClick={() => setShowAdvanced(!showAdvanced)}
+              className="flex items-center gap-2 text-sm font-medium text-muted hover:text-foreground transition-colors"
+            >
+              <Settings2 className="w-4 h-4" />
+              {showAdvanced ? "Hide Configuration" : "Show Configuration"}
+            </button>
           </div>
 
-          {/* Constraints */}
-          <div className="space-y-2">
-            <label className="text-sm font-medium text-foreground">Constraints (Optional)</label>
-            <textarea
-              name="constraints"
-              value={formData.constraints}
-              onChange={handleChange}
-              placeholder="e.g. Avoid complex DB, must be free tier..."
-              className="w-full min-h-[80px] bg-background border border-border rounded-xl p-4 text-foreground placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all resize-y"
-            />
-          </div>
+          <AnimatePresence>
+            {showAdvanced && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                className="overflow-hidden"
+              >
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6 pt-4 pb-2">
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-foreground/80">Target AI Tool</label>
+                    <select
+                      name="targetTool"
+                      disabled={isLoading}
+                      value={formData.targetTool}
+                      onChange={handleChange}
+                      className="w-full bg-background/50 border border-border rounded-xl px-4 py-3 text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary/50 transition-all disabled:opacity-50"
+                    >
+                      <option>ChatGPT</option>
+                      <option>Claude</option>
+                      <option>Gemini</option>
+                      <option>Codex</option>
+                      <option>Image AI</option>
+                      <option>Business AI</option>
+                    </select>
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-foreground/80">Workflow Type</label>
+                    <select
+                      name="workflowType"
+                      disabled={isLoading}
+                      value={formData.workflowType}
+                      onChange={handleChange}
+                      className="w-full bg-background/50 border border-border rounded-xl px-4 py-3 text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary/50 transition-all disabled:opacity-50"
+                    >
+                      <option>Full Project Build</option>
+                      <option>Coding Task</option>
+                      <option>Debugging Workflow</option>
+                      <option>Image Prompt Workflow</option>
+                      <option>Business Analysis Workflow</option>
+                    </select>
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-foreground/80">Tech Stack</label>
+                    <input
+                      type="text"
+                      name="techStack"
+                      disabled={isLoading}
+                      value={formData.techStack}
+                      onChange={handleChange}
+                      placeholder="e.g. Next.js, Tailwind..."
+                      className="w-full bg-background/50 border border-border rounded-xl px-4 py-3 text-foreground placeholder:text-muted/50 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary/50 transition-all disabled:opacity-50"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-foreground/80">Your Skill Level</label>
+                    <select
+                      name="skillLevel"
+                      disabled={isLoading}
+                      value={formData.skillLevel}
+                      onChange={handleChange}
+                      className="w-full bg-background/50 border border-border rounded-xl px-4 py-3 text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary/50 transition-all disabled:opacity-50"
+                    >
+                      <option>Beginner</option>
+                      <option>Junior Developer</option>
+                      <option>Intermediate</option>
+                      <option>Advanced</option>
+                    </select>
+                  </div>
+
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium text-foreground/80">Timeline</label>
+                    <input
+                      type="text"
+                      name="timeline"
+                      disabled={isLoading}
+                      value={formData.timeline}
+                      onChange={handleChange}
+                      placeholder="e.g. 1 weekend, 2 weeks..."
+                      className="w-full bg-background/50 border border-border rounded-xl px-4 py-3 text-foreground placeholder:text-muted/50 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary/50 transition-all disabled:opacity-50"
+                    />
+                  </div>
+                  
+                  <div className="space-y-2 md:col-span-2">
+                    <label className="text-sm font-medium text-foreground/80">Constraints</label>
+                    <textarea
+                      name="constraints"
+                      disabled={isLoading}
+                      value={formData.constraints}
+                      onChange={handleChange}
+                      placeholder="e.g. Avoid complex DB, must be free tier..."
+                      className="w-full min-h-[80px] bg-background/50 border border-border rounded-xl px-4 py-3 text-foreground placeholder:text-muted/50 focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary/50 transition-all resize-y disabled:opacity-50"
+                    />
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           {/* Submit Button */}
-          <button
-            type="submit"
-            disabled={isLoading || !formData.projectIdea}
-            className="w-full py-4 rounded-xl bg-primary hover:bg-primary-hover text-white font-bold text-lg flex items-center justify-center gap-2 transition-all disabled:opacity-70 disabled:cursor-not-allowed shadow-[0_0_20px_rgba(249,115,22,0.3)] hover:shadow-[0_0_30px_rgba(249,115,22,0.5)]"
-          >
-            {isLoading ? (
-              <>
-                <Loader2 className="w-5 h-5 animate-spin" />
-                Generating Workflow...
-              </>
-            ) : (
-              <>
-                <Wand2 className="w-5 h-5" />
-                Generate Workflow
-              </>
-            )}
-          </button>
+          <div className="pt-4">
+            <button
+              type="submit"
+              disabled={isLoading || !formData.projectIdea}
+              className={cn(
+                "w-full py-4 rounded-2xl font-bold text-lg flex items-center justify-center gap-3 transition-all duration-300",
+                isLoading
+                  ? "bg-primary/50 text-white/80 cursor-not-allowed shadow-[0_0_15px_rgba(249,115,22,0.2)]"
+                  : "bg-primary hover:bg-primary-hover text-white shadow-[0_0_20px_rgba(249,115,22,0.3)] hover:shadow-[0_0_35px_rgba(249,115,22,0.5)] hover:-translate-y-0.5"
+              )}
+            >
+              {isLoading ? (
+                <>
+                  <Loader2 className="w-6 h-6 animate-spin" />
+                  Generating Roadmap...
+                </>
+              ) : (
+                <>
+                  <Wand2 className="w-6 h-6" />
+                  Generate AI Workflow
+                </>
+              )}
+            </button>
+          </div>
         </form>
       </div>
     </motion.div>

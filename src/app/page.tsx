@@ -74,19 +74,29 @@ export default function Home() {
         </div>
 
         {error && (
-          <div className="max-w-3xl mx-auto mt-8 p-4 bg-red-500/10 border border-red-500/20 text-red-400 rounded-xl text-center shadow-[0_0_20px_rgba(239,68,68,0.1)]">
-            <p className="font-bold mb-1">Error Generating Workflow</p>
-            <p className="text-sm">{error}</p>
+          <div className="max-w-4xl mx-auto mt-12 p-6 bg-red-950/40 border border-red-900/50 text-red-400 rounded-3xl text-center shadow-[0_0_30px_rgba(239,68,68,0.1)] backdrop-blur-sm">
+            <p className="font-extrabold mb-2 text-lg">Error Generating Workflow</p>
+            <p className="text-base text-red-300/80">{error}</p>
           </div>
         )}
 
         {result && <ResultDisplay data={result} />}
+
+        {!result && !isLoading && !error && (
+          <div className="max-w-4xl mx-auto mt-20 text-center opacity-40 select-none">
+            <div className="w-px h-24 bg-gradient-to-b from-border to-transparent mx-auto mb-8" />
+            <p className="text-muted text-lg font-medium tracking-wide uppercase">
+              Waiting for project idea...
+            </p>
+          </div>
+        )}
       </main>
 
       <Footer />
       
       {/* Background ambient light */}
-      <div className="fixed top-[20%] right-[-10%] w-[600px] h-[600px] bg-orange-600/10 blur-[150px] rounded-full pointer-events-none z-0" />
+      <div className="fixed top-[20%] right-[-10%] w-[800px] h-[800px] bg-orange-600/5 blur-[150px] rounded-full pointer-events-none z-0" />
+      <div className="fixed bottom-[-10%] left-[-10%] w-[600px] h-[600px] bg-blue-600/5 blur-[150px] rounded-full pointer-events-none z-0" />
     </div>
   );
 }
